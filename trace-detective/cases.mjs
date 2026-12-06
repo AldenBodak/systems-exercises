@@ -1,0 +1,33 @@
+const span = (startMs, endMs) => ({ startMs, endMs });
+const result = (elapsedMs, coveredMs, ranges) => ({ elapsedMs, coveredMs, uncoveredMs: elapsedMs - coveredMs, ranges });
+// Expected durations and merged ranges are authored separately from the solution.
+export const cases = [
+  { name: 'one interval inside the window', spans: [span(2, 6)], start: 0, end: 10, expected: result(10, 4, [[2, 6]]) },
+  { name: 'disjoint intervals keep their gap', spans: [span(1, 3), span(6, 9)], start: 0, end: 10, expected: result(10, 5, [[1, 3], [6, 9]]) },
+  { name: 'overlap counts once', spans: [span(1, 6), span(4, 8)], start: 0, end: 10, expected: result(10, 7, [[1, 8]]) },
+  { name: 'nested child does not add wall-clock coverage', spans: [span(1, 9), span(3, 5)], start: 0, end: 10, expected: result(10, 8, [[1, 9]]) },
+  { name: 'duplicate intervals count once', spans: [span(2, 6), span(2, 6)], start: 0, end: 10, expected: result(10, 4, [[2, 6]]) },
+  { name: 'adjacent half-open intervals merge without a gap', spans: [span(1, 4), span(4, 7)], start: 0, end: 10, expected: result(10, 6, [[1, 7]]) },
+  { name: 'unordered intervals are returned in time order', spans: [span(7, 9), span(1, 3)], start: 0, end: 10, expected: result(10, 4, [[1, 3], [7, 9]]) },
+  { name: 'a bridge joins earlier ranges', spans: [span(1, 3), span(7, 9), span(2, 8)], start: 0, end: 10, expected: result(10, 8, [[1, 9]]) },
+  { name: 'clip at the window start', spans: [span(0, 6)], start: 3, end: 10, expected: result(7, 3, [[3, 6]]) },
+  { name: 'clip at the window end', spans: [span(5, 15)], start: 0, end: 10, expected: result(10, 5, [[5, 10]]) },
+  { name: 'a span covering the window is clipped on both sides', spans: [span(0, 20)], start: 5, end: 10, expected: result(5, 5, [[5, 10]]) },
+  { name: 'spans outside the window add no coverage', spans: [span(0, 2), span(12, 15)], start: 4, end: 10, expected: result(6, 0, []) },
+  { name: 'touching the window boundary adds no coverage', spans: [span(0, 4), span(10, 15)], start: 4, end: 10, expected: result(6, 0, []) },
+  { name: 'zero-duration spans leave no range', spans: [span(5, 5)], start: 0, end: 10, expected: result(10, 0, []) },
+  { name: 'empty input leaves the whole window uncovered', spans: [], start: 0, end: 10, expected: result(10, 0, []) },
+  { name: 'a zero-length window is valid with zero coverage', spans: [span(0, 10)], start: 5, end: 5, expected: result(0, 0, []) },
+  { name: 'invalid member records are ignored', spans: [null, {}, span(8, 3), span(-1, 4), span(1.5, 6), span(1, Infinity), span('1', 4), span(2, 5)], start: 0, end: 10, expected: result(10, 3, [[2, 5]]) },
+  { name: 'a non-array collection is invalid', spans: null, start: 0, end: 10, expected: null },
+  { name: 'an inverted window is invalid', spans: [], start: 10, end: 2, expected: null },
+  { name: 'negative window coordinates are invalid', spans: [], start: -1, end: 10, expected: null },
+  { name: 'non-integer window coordinates are invalid', spans: [], start: 0, end: 10.5, expected: null },
+  { name: 'string window coordinates are invalid', spans: [], start: '0', end: 10, expected: null },
+  { name: 'infinite window coordinates are invalid', spans: [], start: 0, end: Infinity, expected: null },
+  { name: 'NaN window coordinates are invalid', spans: [], start: NaN, end: 10, expected: null },
+  { name: 'unsafe integer window coordinates are invalid', spans: [], start: 0, end: Number.MAX_SAFE_INTEGER + 1, expected: null },
+  { name: 'safe integer boundary preserves exact coverage', spans: [span(0, 1), span(Number.MAX_SAFE_INTEGER - 2, Number.MAX_SAFE_INTEGER)], start: 0, end: Number.MAX_SAFE_INTEGER, expected: result(Number.MAX_SAFE_INTEGER, 3, [[0, 1], [Number.MAX_SAFE_INTEGER - 2, Number.MAX_SAFE_INTEGER]]) },
+  { name: 'clipping precedes merging', spans: [span(0, 7), span(6, 15)], start: 3, end: 10, expected: result(7, 7, [[3, 10]]) },
+  { name: 'same starts keep the furthest end', spans: [span(2, 4), span(2, 8), span(2, 6)], start: 0, end: 10, expected: result(10, 6, [[2, 8]]) },
+];

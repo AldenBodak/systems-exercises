@@ -1,0 +1,32 @@
+const initial = {
+  elapsedMs: 0, deadlineMs: 2000, spentCredits: 0, budgetCredits: 8,
+  nextCost: 2, attempts: 0, maxAttempts: 3, lastError: null,
+};
+
+export const cases = [
+  { name: 'starts an affordable first attempt', input: initial,
+    expected: { action: 'attempt', timeoutMs: 2000 } },
+  { name: 'carries only the remaining deadline into a fallback',
+    input: { ...initial, elapsedMs: 450, spentCredits: 2, nextCost: 6, attempts: 1, lastError: 'transient' },
+    expected: { action: 'attempt', timeoutMs: 1550 } },
+  { name: 'stops at the exact deadline', input: { ...initial, elapsedMs: 2000 },
+    expected: { action: 'stop', reason: 'deadline' } },
+  { name: 'stops after the deadline instead of returning a negative timeout', input: { ...initial, elapsedMs: 2100 },
+    expected: { action: 'stop', reason: 'deadline' } },
+  { name: 'stops after an invalid request', input: { ...initial, lastError: 'permanent' },
+    expected: { action: 'stop', reason: 'permanent-error' } },
+  { name: 'does not dispatch a fourth attempt', input: { ...initial, attempts: 3 },
+    expected: { action: 'stop', reason: 'attempt-limit' } },
+  { name: 'stops before spending credits it does not have', input: { ...initial, spentCredits: 3, nextCost: 6 },
+    expected: { action: 'stop', reason: 'budget' } },
+  { name: 'allows the exact remaining budget', input: { ...initial, spentCredits: 2, nextCost: 6 },
+    expected: { action: 'attempt', timeoutMs: 2000 } },
+  { name: 'reports permanent rejection before other stop conditions',
+    input: { ...initial, lastError: 'permanent', elapsedMs: 2000, attempts: 3, spentCredits: 8 },
+    expected: { action: 'stop', reason: 'permanent-error' } },
+  { name: 'reports exhausted time before attempt count', input: { ...initial, elapsedMs: 2000, attempts: 3 },
+    expected: { action: 'stop', reason: 'deadline' } },
+  { name: 'permits retry after a transient error if limits still allow it',
+    input: { ...initial, lastError: 'transient', elapsedMs: 120, attempts: 1 },
+    expected: { action: 'attempt', timeoutMs: 1880 } },
+];

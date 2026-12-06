@@ -1,0 +1,12 @@
+{
+  "name": "model-switchboard-exercise",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "test": "node --test policy.test.mjs",
+    "test:solution": "node --test solution.test.mjs",
+    "demo": "node demo.mjs"
+  }
+}

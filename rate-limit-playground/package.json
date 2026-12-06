@@ -1,0 +1,8 @@
+{
+  "name": "rate-limit-playground-exercise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": { "test": "node --test window.test.mjs" }
+}

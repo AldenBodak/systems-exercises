@@ -1,0 +1,23 @@
+name: Reference solutions
+
+on:
+  push:
+    branches: [solutions]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Run every reference solution
+        run: |
+          for dir in */; do
+            [ -f "${dir}solution.test.mjs" ] || continue
+            echo "::group::${dir}"
+            (cd "$dir" && node --test solution.test.mjs)
+            echo "::endgroup::"
+          done
